@@ -12,7 +12,13 @@ if [[ "${1:-}" == "--offline" ]]; then
   OFFLINE=1
 fi
 
-echo "==> [1/4] Verifying repo-audit.sh monorepo exclusions & CycloneDX 1.6 output"
+echo "==> [0/5] Verifying zero GitHub Actions workflows exist"
+if [[ -d "$ROOT/.github/workflows" ]] && [[ -n "$(ls -A "$ROOT/.github/workflows" 2>/dev/null)" ]]; then
+  echo "FAIL: .github/workflows/ is prohibited (checks run manually or via hooks/pre-push)" >&2
+  exit 1
+fi
+
+echo "==> [1/5] Verifying repo-audit.sh monorepo exclusions & CycloneDX 1.6 output"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/pqc-ci.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 

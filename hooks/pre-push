@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Tracked pre-push gate for OpenAgentsInc/pqc (enable once per clone via:
+# `git config core.hooksPath hooks`). No GitHub Actions are permitted.
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+exec "$ROOT/tools/ci-check.sh" --offline
