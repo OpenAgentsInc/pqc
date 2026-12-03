@@ -3,7 +3,7 @@
   "specVersion": "1.6",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-03T16:25:00Z",
+    "timestamp": "2026-12-03T18:27:00Z",
     "component": {
       "type": "application",
       "name": "oa-pqc"
@@ -65,7 +65,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "crypto-curve25519",
       "name": "Ed25519 / X25519 / Curve25519",
-      "description": "Detected in 38 first-party file(s) during static scan.",
+      "description": "Detected in 40 first-party file(s) during static scan.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -74,7 +74,7 @@
         }
       },
       "properties": [
-        { "name": "openagents:matchedFiles", "value": "38" },
+        { "name": "openagents:matchedFiles", "value": "40" },
         { "name": "openagents:migrationPolicy", "value": "hybrid-x25519-mlkem768-and-ed25519-mldsa65" }
       ]
     },
@@ -99,7 +99,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "crypto-pqc-nist",
       "name": "PQC Present (ML-KEM/ML-DSA/SLH-DSA)",
-      "description": "Detected in 2 first-party file(s) during static scan.",
+      "description": "Detected in 7 first-party file(s) during static scan.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -108,7 +108,7 @@
         }
       },
       "properties": [
-        { "name": "openagents:matchedFiles", "value": "2" },
+        { "name": "openagents:matchedFiles", "value": "7" },
         { "name": "openagents:migrationPolicy", "value": "nist-fips-203-204-205" }
       ]
     }

@@ -64,8 +64,9 @@ PY
   echo "PASS: CBOM matches OPENAGENTS_REPO with zero drift"
 fi
 
-echo "==> [3/5] Verifying official NIST ACVP FIPS 202 & FIPS 203 vectors"
+echo "==> [3/5] Verifying official NIST ACVP FIPS 202, FIPS 203 & FIPS 204 vectors"
 python3 "$ROOT/vectors/verify_fips202_203.py"
+python3 "$ROOT/vectors/verify_fips204.py"
 
 echo "==> [4/5] Running Go hybrid KEM & ACVP ML-KEM-768/1024 test suite"
 if command -v go >/dev/null 2>&1; then
