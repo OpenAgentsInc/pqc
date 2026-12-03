@@ -3,7 +3,7 @@
   "specVersion": "1.6",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-03T18:27:00Z",
+    "timestamp": "2026-12-03T19:03:00Z",
     "component": {
       "type": "application",
       "name": "oa-pqc"
@@ -14,7 +14,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "crypto-rsa",
       "name": "RSA (key exchange / signing)",
-      "description": "Detected in 42 first-party file(s) during static scan.",
+      "description": "Detected in 43 first-party file(s) during static scan.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -23,7 +23,7 @@
         }
       },
       "properties": [
-        { "name": "openagents:matchedFiles", "value": "42" },
+        { "name": "openagents:matchedFiles", "value": "43" },
         { "name": "openagents:migrationPolicy", "value": "migrate-to-ml-dsa" }
       ]
     },
@@ -31,7 +31,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "crypto-ecc-nist",
       "name": "ECC / ECDSA / P-256 / P-384",
-      "description": "Detected in 77 first-party file(s) during static scan.",
+      "description": "Detected in 78 first-party file(s) during static scan.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -40,7 +40,7 @@
         }
       },
       "properties": [
-        { "name": "openagents:matchedFiles", "value": "77" },
+        { "name": "openagents:matchedFiles", "value": "78" },
         { "name": "openagents:migrationPolicy", "value": "hybrid-p256-ml-dsa-65" }
       ]
     },
@@ -48,7 +48,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "crypto-secp256k1",
       "name": "secp256k1 (Bitcoin / Nostr L1)",
-      "description": "Detected in 267 first-party file(s) during static scan.",
+      "description": "Detected in 269 first-party file(s) during static scan.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -57,7 +57,7 @@
         }
       },
       "properties": [
-        { "name": "openagents:matchedFiles", "value": "267" },
+        { "name": "openagents:matchedFiles", "value": "269" },
         { "name": "openagents:migrationPolicy", "value": "protocol-pinned-external" }
       ]
     },
@@ -65,7 +65,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "crypto-curve25519",
       "name": "Ed25519 / X25519 / Curve25519",
-      "description": "Detected in 40 first-party file(s) during static scan.",
+      "description": "Detected in 45 first-party file(s) during static scan.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -74,7 +74,7 @@
         }
       },
       "properties": [
-        { "name": "openagents:matchedFiles", "value": "40" },
+        { "name": "openagents:matchedFiles", "value": "45" },
         { "name": "openagents:migrationPolicy", "value": "hybrid-x25519-mlkem768-and-ed25519-mldsa65" }
       ]
     },
@@ -99,7 +99,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "crypto-pqc-nist",
       "name": "PQC Present (ML-KEM/ML-DSA/SLH-DSA)",
-      "description": "Detected in 7 first-party file(s) during static scan.",
+      "description": "Detected in 14 first-party file(s) during static scan.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -108,7 +108,7 @@
         }
       },
       "properties": [
-        { "name": "openagents:matchedFiles", "value": "7" },
+        { "name": "openagents:matchedFiles", "value": "14" },
         { "name": "openagents:migrationPolicy", "value": "nist-fips-203-204-205" }
       ]
     }
