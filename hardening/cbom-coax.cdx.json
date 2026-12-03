@@ -65,7 +65,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "crypto-curve25519",
       "name": "Ed25519 / X25519 / Curve25519",
-      "description": "Detected in 30 first-party file(s) during static scan.",
+      "description": "Detected in 35 first-party file(s) during static scan.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -74,7 +74,7 @@
         }
       },
       "properties": [
-        { "name": "openagents:matchedFiles", "value": "30" },
+        { "name": "openagents:matchedFiles", "value": "35" },
         { "name": "openagents:migrationPolicy", "value": "hybrid-x25519-mlkem768-and-ed25519-mldsa65" }
       ]
     },
@@ -82,7 +82,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "crypto-dh-ecdh",
       "name": "Diffie-Hellman (DH / ECDH)",
-      "description": "Detected in 73 first-party file(s) during static scan.",
+      "description": "Detected in 74 first-party file(s) during static scan.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -91,7 +91,7 @@
         }
       },
       "properties": [
-        { "name": "openagents:matchedFiles", "value": "73" },
+        { "name": "openagents:matchedFiles", "value": "74" },
         { "name": "openagents:migrationPolicy", "value": "hybrid-ml-kem-768" }
       ]
     },
@@ -112,7 +112,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "crypto-pqc-nist",
       "name": "PQC Present (ML-KEM/ML-DSA/SLH-DSA)",
-      "description": "Detected in 6 first-party file(s) during static scan.",
+      "description": "Detected in 11 first-party file(s) during static scan.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -121,7 +121,7 @@
         }
       },
       "properties": [
-        { "name": "openagents:matchedFiles", "value": "6" },
+        { "name": "openagents:matchedFiles", "value": "11" },
         { "name": "openagents:migrationPolicy", "value": "nist-fips-203-204-205" }
       ]
     }

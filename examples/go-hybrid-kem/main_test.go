@@ -2,6 +2,12 @@ package main
 
 import (
 	"bytes"
+	"compress/gzip"
+	"crypto/mlkem"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -55,5 +61,70 @@ func TestHybridTamperedCiphertextProducesDifferentKey(t *testing.T) {
 	}
 	if bytes.Equal(senderKey, receiverKey) {
 		t.Fatalf("tampered ciphertext unexpectedly derived the same session key")
+	}
+}
+
+type acvpKeyGenFile struct {
+	TestGroups []struct {
+		ParameterSet string `json:"parameterSet"`
+		Tests        []struct {
+			TcID int    `json:"tcId"`
+			D    string `json:"d"`
+			Z    string `json:"z"`
+			EK   string `json:"ek"`
+		} `json:"tests"`
+	} `json:"testGroups"`
+}
+
+func TestNISTACVPMLKEM768And1024Vectors(t *testing.T) {
+	gzPath := filepath.Join("..", "..", "vectors", "acvp", "ML-KEM-keyGen-FIPS203.json.gz")
+	f, err := os.Open(gzPath)
+	if err != nil {
+		t.Fatalf("open ACVP vectors: %v", err)
+	}
+	defer f.Close()
+	gr, err := gzip.NewReader(f)
+	if err != nil {
+		t.Fatalf("gzip reader: %v", err)
+	}
+	defer gr.Close()
+
+	var doc acvpKeyGenFile
+	if err := json.NewDecoder(gr).Decode(&doc); err != nil {
+		t.Fatalf("decode ACVP JSON: %v", err)
+	}
+
+	checked := 0
+	for _, tg := range doc.TestGroups {
+		for _, tc := range tg.Tests {
+			d, _ := hex.DecodeString(tc.D)
+			z, _ := hex.DecodeString(tc.Z)
+			wantEK, _ := hex.DecodeString(tc.EK)
+			seed := append(append([]byte(nil), d...), z...)
+
+			switch tg.ParameterSet {
+			case "ML-KEM-768":
+				dk, err := mlkem.NewDecapsulationKey768(seed)
+				if err != nil {
+					t.Fatalf("NewDecapsulationKey768 tc=%d: %v", tc.TcID, err)
+				}
+				if !bytes.Equal(dk.EncapsulationKey().Bytes(), wantEK) {
+					t.Fatalf("ML-KEM-768 ek mismatch tc=%d", tc.TcID)
+				}
+				checked++
+			case "ML-KEM-1024":
+				dk, err := mlkem.NewDecapsulationKey1024(seed)
+				if err != nil {
+					t.Fatalf("NewDecapsulationKey1024 tc=%d: %v", tc.TcID, err)
+				}
+				if !bytes.Equal(dk.EncapsulationKey().Bytes(), wantEK) {
+					t.Fatalf("ML-KEM-1024 ek mismatch tc=%d", tc.TcID)
+				}
+				checked++
+			}
+		}
+	}
+	if checked != 50 {
+		t.Fatalf("expected 50 ACVP ML-KEM-768/1024 vectors, checked %d", checked)
 	}
 }

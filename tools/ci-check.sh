@@ -58,16 +58,19 @@ PY
   echo "PASS: CBOM matches OPENAGENTS_REPO with zero drift"
 fi
 
-echo "==> [3/4] Running Go hybrid KEM example test suite"
+echo "==> [3/5] Verifying official NIST ACVP FIPS 202 & FIPS 203 vectors"
+python3 "$ROOT/vectors/verify_fips202_203.py"
+
+echo "==> [4/5] Running Go hybrid KEM & ACVP ML-KEM-768/1024 test suite"
 if command -v go >/dev/null 2>&1; then
   (cd "$ROOT/examples/go-hybrid-kem" && go test -count=1 ./...)
 fi
 
 if [[ $OFFLINE -eq 0 ]]; then
-  echo "==> [4/4] Enforcing strict Hybrid PQ TLS 1.3 (X25519MLKEM768) across production domains"
+  echo "==> [5/5] Enforcing strict Hybrid PQ TLS 1.3 (X25519MLKEM768) across production domains"
   "$ROOT/tools/tls-check.sh" --strict --timeout 10 --file "$ROOT/hardening/prod-domains.txt"
 else
-  echo "==> [4/4] Skipping live network TLS probe (--offline)"
+  echo "==> [5/5] Skipping live network TLS probe (--offline)"
 fi
 
 echo "ALL PQC GATE CHECKS PASSED"
