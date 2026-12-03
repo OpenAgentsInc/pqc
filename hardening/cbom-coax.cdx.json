@@ -1,0 +1,129 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-03T16:25:00Z",
+    "component": {
+      "type": "application",
+      "name": "coax"
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-rsa",
+      "name": "RSA (key exchange / signing)",
+      "description": "Detected in 44 first-party file(s) during static scan.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        { "name": "openagents:matchedFiles", "value": "44" },
+        { "name": "openagents:migrationPolicy", "value": "migrate-to-ml-dsa" }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-ecc-nist",
+      "name": "ECC / ECDSA / P-256 / P-384",
+      "description": "Detected in 92 first-party file(s) during static scan.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        { "name": "openagents:matchedFiles", "value": "92" },
+        { "name": "openagents:migrationPolicy", "value": "hybrid-p256-ml-dsa-65" }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-secp256k1",
+      "name": "secp256k1 (Bitcoin / Nostr L1)",
+      "description": "Detected in 232 first-party file(s) during static scan.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        { "name": "openagents:matchedFiles", "value": "232" },
+        { "name": "openagents:migrationPolicy", "value": "protocol-pinned-external" }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-curve25519",
+      "name": "Ed25519 / X25519 / Curve25519",
+      "description": "Detected in 30 first-party file(s) during static scan.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        { "name": "openagents:matchedFiles", "value": "30" },
+        { "name": "openagents:migrationPolicy", "value": "hybrid-x25519-mlkem768-and-ed25519-mldsa65" }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-dh-ecdh",
+      "name": "Diffie-Hellman (DH / ECDH)",
+      "description": "Detected in 73 first-party file(s) during static scan.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        { "name": "openagents:matchedFiles", "value": "73" },
+        { "name": "openagents:migrationPolicy", "value": "hybrid-ml-kem-768" }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-tls-config",
+      "name": "TLS Group / Cipher Configs",
+      "description": "Detected in 1 first-party file(s) during static scan.",
+      "cryptoProperties": {
+        "assetType": "protocol"
+      },
+      "properties": [
+        { "name": "openagents:matchedFiles", "value": "1" },
+        { "name": "openagents:migrationPolicy", "value": "enforce-x25519mlkem768" }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-pqc-nist",
+      "name": "PQC Present (ML-KEM/ML-DSA/SLH-DSA)",
+      "description": "Detected in 6 first-party file(s) during static scan.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        { "name": "openagents:matchedFiles", "value": "6" },
+        { "name": "openagents:migrationPolicy", "value": "nist-fips-203-204-205" }
+      ]
+    }
+  ]
+}

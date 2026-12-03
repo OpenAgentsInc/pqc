@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Continuous verification gate for OpenAgentsInc/pqc:
+#   1. repo-audit.sh nested node_modules/.pnpm-store exclusion & CycloneDX 1.6 CBOM check
+#   2. CBOM JSON validity & schema assertions (cbom-openagents.cdx.json, cbom-coax.cdx.json)
+#   3. Live Hybrid PQ TLS 1.3 strict check across active production endpoints (unless --offline)
+#   4. Go hybrid X25519 + ML-KEM-768 example unit tests (when Go >= 1.24 is installed)
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+OFFLINE=0
+if [[ "${1:-}" == "--offline" ]]; then
+  OFFLINE=1
+fi
+
+echo "==> [1/4] Verifying repo-audit.sh monorepo exclusions & CycloneDX 1.6 output"
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/pqc-ci.XXXXXX")"
+trap 'rm -rf "$TMP"' EXIT
+
+mkdir -p "$TMP/repo/src" "$TMP/repo/apps/web/node_modules/fake-pkg" "$TMP/repo/.pnpm-store/v3/files"
+printf 'const k = "ed25519";\n' > "$TMP/repo/src/app.ts"
+printf 'const polluted = "RSA_generate_key secp256k1";\n' > "$TMP/repo/apps/web/node_modules/fake-pkg/index.js"
+printf 'const store = "RSA_generate_key prime256v1";\n' > "$TMP/repo/.pnpm-store/v3/files/doc.md"
+
+AUDIT_OUT="$("$ROOT/tools/repo-audit.sh" --cbom "$TMP/out.cdx.json" --timestamp "2026-12-03T00:00:00Z" "$TMP/repo")"
+if printf '%s\n' "$AUDIT_OUT" | grep -E "RSA .* [1-9]|secp256k1 .* [1-9]|ECC .* [1-9]"; then
+  echo "FAIL: repo-audit.sh leaked matches from nested node_modules or .pnpm-store" >&2
+  exit 1
+fi
+python3 - "$TMP/out.cdx.json" <<'PY'
+import json, sys
+doc = json.load(open(sys.argv[1]))
+assert doc["bomFormat"] == "CycloneDX" and doc["specVersion"] == "1.6"
+assert len(doc["components"]) == 1 and doc["components"][0]["bom-ref"] == "crypto-curve25519"
+PY
+echo "PASS: nested node_modules/.pnpm-store excluded and CBOM valid"
+
+echo "==> [2/4] Validating committed CycloneDX 1.6 CBOM artifacts & drift check"
+for f in "$ROOT/hardening/cbom-openagents.cdx.json" "$ROOT/hardening/cbom-coax.cdx.json" "$ROOT/tools/cbom-template.json"; do
+  python3 - "$f" <<'PY'
+import json, sys
+doc = json.load(open(sys.argv[1]))
+assert doc["bomFormat"] == "CycloneDX", f"bad bomFormat in {sys.argv[1]}"
+assert doc["specVersion"] == "1.6", f"bad specVersion in {sys.argv[1]}"
+assert isinstance(doc.get("components"), list) and len(doc["components"]) > 0
+PY
+done
+
+if [[ -n "${OPENAGENTS_REPO:-}" && -d "${OPENAGENTS_REPO:-}" ]]; then
+  "$ROOT/tools/repo-audit.sh" --cbom "$TMP/check-oa.cdx.json" --timestamp "2026-12-03T16:25:00Z" "$OPENAGENTS_REPO" >/dev/null
+  python3 - "$ROOT/hardening/cbom-openagents.cdx.json" "$TMP/check-oa.cdx.json" <<'PY'
+import json, sys
+a = json.load(open(sys.argv[1]))["components"]
+b = json.load(open(sys.argv[2]))["components"]
+if a != b:
+    print("FAIL: CBOM drift detected against OPENAGENTS_REPO; re-run repo-audit.sh --cbom", file=sys.stderr)
+    sys.exit(1)
+PY
+  echo "PASS: CBOM matches OPENAGENTS_REPO with zero drift"
+fi
+
+echo "==> [3/4] Running Go hybrid KEM example test suite"
+if command -v go >/dev/null 2>&1; then
+  (cd "$ROOT/examples/go-hybrid-kem" && go test -count=1 ./...)
+fi
+
+if [[ $OFFLINE -eq 0 ]]; then
+  echo "==> [4/4] Enforcing strict Hybrid PQ TLS 1.3 (X25519MLKEM768) across production domains"
+  "$ROOT/tools/tls-check.sh" --strict --timeout 10 --file "$ROOT/hardening/prod-domains.txt"
+else
+  echo "==> [4/4] Skipping live network TLS probe (--offline)"
+fi
+
+echo "ALL PQC GATE CHECKS PASSED"
