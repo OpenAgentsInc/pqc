@@ -23,12 +23,12 @@ TMP="$(mktemp -d "${TMPDIR:-/tmp}/pqc-ci.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 
 mkdir -p "$TMP/repo/src" "$TMP/repo/apps/web/node_modules/fake-pkg" "$TMP/repo/.pnpm-store/v3/files"
-printf 'const k = "ed25519";\n' > "$TMP/repo/src/app.ts"
-printf 'const polluted = "RSA_generate_key secp256k1";\n' > "$TMP/repo/apps/web/node_modules/fake-pkg/index.js"
+printf 'const k = "ed25519 secp256k1";\n' > "$TMP/repo/src/app.ts"
+printf 'const polluted = "RSA_generate_key";\n' > "$TMP/repo/apps/web/node_modules/fake-pkg/index.js"
 printf 'const store = "RSA_generate_key prime256v1";\n' > "$TMP/repo/.pnpm-store/v3/files/doc.md"
 
 AUDIT_OUT="$("$ROOT/tools/repo-audit.sh" --cbom "$TMP/out.cdx.json" --timestamp "2026-12-03T00:00:00Z" "$TMP/repo")"
-if printf '%s\n' "$AUDIT_OUT" | grep -E "RSA .* [1-9]|secp256k1 .* [1-9]|ECC .* [1-9]"; then
+if printf '%s\n' "$AUDIT_OUT" | grep -E "RSA .* [1-9]|ECC .* [1-9]"; then
   echo "FAIL: repo-audit.sh leaked matches from nested node_modules or .pnpm-store" >&2
   exit 1
 fi
@@ -36,7 +36,12 @@ python3 - "$TMP/out.cdx.json" <<'PY'
 import json, sys
 doc = json.load(open(sys.argv[1]))
 assert doc["bomFormat"] == "CycloneDX" and doc["specVersion"] == "1.6"
-assert len(doc["components"]) == 1 and doc["components"][0]["bom-ref"] == "crypto-curve25519"
+by_ref = {c["bom-ref"]: c for c in doc["components"]}
+assert set(by_ref.keys()) == {"crypto-curve25519", "crypto-secp256k1"}
+props = {p["name"]: p["value"] for p in by_ref["crypto-secp256k1"]["properties"]}
+assert props["openagents:migrationPolicy"] == "protocol-pinned-external-l1"
+assert "BIP-340" in props["openagents:externalProtocols"]
+assert "XChaCha20-Poly1305" in props["openagents:localCustodyProtection"]
 PY
 echo "PASS: nested node_modules/.pnpm-store excluded and CBOM valid"
 
@@ -64,9 +69,21 @@ PY
   echo "PASS: CBOM matches OPENAGENTS_REPO with zero drift"
 fi
 
-echo "==> [3/5] Verifying official NIST ACVP FIPS 202, FIPS 203 & FIPS 204 vectors"
-python3 "$ROOT/vectors/verify_fips202_203.py"
-python3 "$ROOT/vectors/verify_fips204.py"
+if [[ -n "${COAX_REPO:-}" && -d "${COAX_REPO:-}" ]]; then
+  "$ROOT/tools/repo-audit.sh" --cbom "$TMP/check-coax.cdx.json" --timestamp "2026-12-03T18:15:00Z" "$COAX_REPO" >/dev/null
+  python3 - "$ROOT/hardening/cbom-coax.cdx.json" "$TMP/check-coax.cdx.json" <<'PY'
+import json, sys
+a = json.load(open(sys.argv[1]))["components"]
+b = json.load(open(sys.argv[2]))["components"]
+if a != b:
+    print("FAIL: CBOM drift detected against COAX_REPO; re-run repo-audit.sh --cbom", file=sys.stderr)
+    sys.exit(1)
+PY
+  echo "PASS: CBOM matches COAX_REPO with zero drift"
+fi
+
+echo "==> [3/5] Building C11/wasm32 reference oracle & verifying 1,667 NIST ACVP FIPS 202/203/204/205 vectors"
+"$ROOT/reference/verify-reference.sh"
 
 echo "==> [4/5] Running Go hybrid KEM & ACVP ML-KEM-768/1024 test suite"
 if command -v go >/dev/null 2>&1; then

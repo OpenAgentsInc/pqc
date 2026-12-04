@@ -3,7 +3,7 @@
   "specVersion": "1.6",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-03T19:03:00Z",
+    "timestamp": "2026-12-03T18:15:00Z",
     "component": {
       "type": "application",
       "name": "coax"
@@ -58,7 +58,10 @@
       },
       "properties": [
         { "name": "openagents:matchedFiles", "value": "232" },
-        { "name": "openagents:migrationPolicy", "value": "protocol-pinned-external" }
+        { "name": "openagents:migrationPolicy", "value": "protocol-pinned-external-l1" },
+        { "name": "openagents:boundaryScope", "value": "external-consensus-protocol" },
+        { "name": "openagents:externalProtocols", "value": "Bitcoin BIP-340/BIP-341 Taproot, Nostr NIP-01" },
+        { "name": "openagents:localCustodyProtection", "value": "256-bit symmetric AEAD (XChaCha20-Poly1305 / AES-256-GCM) at rest; hybrid X25519+ML-KEM-768 wrapping (openagents.nostr.custody-pq.v2) across OpenAgents channels" }
       ]
     },
     {
@@ -112,7 +115,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "crypto-pqc-nist",
       "name": "PQC Present (ML-KEM/ML-DSA/SLH-DSA)",
-      "description": "Detected in 19 first-party file(s) during static scan.",
+      "description": "Detected in 24 first-party file(s) during static scan.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -121,7 +124,7 @@
         }
       },
       "properties": [
-        { "name": "openagents:matchedFiles", "value": "19" },
+        { "name": "openagents:matchedFiles", "value": "24" },
         { "name": "openagents:migrationPolicy", "value": "nist-fips-203-204-205" }
       ]
     }

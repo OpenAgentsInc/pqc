@@ -46,9 +46,9 @@ go run .
 | [`tools/`](tools/) | Runnable CLI utilities: [`tls-check.sh`](tools/tls-check.sh) (live hybrid PQ TLS probe), [`repo-audit.sh`](tools/repo-audit.sh) (codebase crypto inventory), and a starter [`cbom-template.json`](tools/cbom-template.json). |
 | [`examples/`](examples/) | Working examples using vetted stacks: [`go-hybrid-kem/`](examples/go-hybrid-kem/) (Go stdlib `X25519 + ML-KEM-768`), [`openssl-cli/`](examples/openssl-cli/) (FIPS 203/204/205 CLI demo), and [`hybrid-tls/`](examples/hybrid-tls/) (nginx config + browser check). |
 | [`agility/`](agility/envelope-format.md) | Crypto-agility patterns: versioned algorithm-tagged envelopes and how to avoid fixed-size buffer/schema breakage. |
-| [`vectors/`](vectors/README.md) | Official NIST ACVP Known-Answer Test (KAT) verification contract for FIPS 202/203/204/205. |
-| [`reference/`](reference/README.md) | Roadmap for auditable, mutation-tested Coax (`C11` / `wasm32`) reference implementations & differential test oracle. |
-| [`hardening/`](hardening/2026-12-02-baseline.md) | Public engineering log of OpenAgents' own PQC hardening effort — real baselines, PRs, and measurements. |
+| [`vectors/`](vectors/README.md) | **1,667** official NIST ACVP Known-Answer Test (KAT) vectors & automated runners for FIPS 202/203/204/205. |
+| [`reference/`](reference/README.md) | Auditable, zero-survivor mutation-tested Coax (`C11` / `wasm32`) reference implementations & differential oracle. |
+| [`hardening/`](hardening/2026-12-03-phase5-pqc-triad-and-closeout.md) | Public engineering log of OpenAgents' PQC hardening across Phases 1–5 — CBOMs, live TLS proofs, and ACVP/mutation metrics. |
 
 ---
 

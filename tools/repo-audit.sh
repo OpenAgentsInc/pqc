@@ -173,7 +173,14 @@ if [[ -n "$CBOM_OUT" ]]; then
       printf '      },\n'
       printf '      "properties": [\n'
       printf '        { "name": "openagents:matchedFiles", "value": "%s" },\n' "$cnt"
-      printf '        { "name": "openagents:migrationPolicy", "value": "%s" }\n' "$policy"
+      if [[ "$bref" == "crypto-secp256k1" ]]; then
+        printf '        { "name": "openagents:migrationPolicy", "value": "protocol-pinned-external-l1" },\n'
+        printf '        { "name": "openagents:boundaryScope", "value": "external-consensus-protocol" },\n'
+        printf '        { "name": "openagents:externalProtocols", "value": "Bitcoin BIP-340/BIP-341 Taproot, Nostr NIP-01" },\n'
+        printf '        { "name": "openagents:localCustodyProtection", "value": "256-bit symmetric AEAD (XChaCha20-Poly1305 / AES-256-GCM) at rest; hybrid X25519+ML-KEM-768 wrapping (openagents.nostr.custody-pq.v2) across OpenAgents channels" }\n'
+      else
+        printf '        { "name": "openagents:migrationPolicy", "value": "%s" }\n' "$policy"
+      fi
       printf '      ]\n'
       printf '    }%s\n' "$comma"
     done
