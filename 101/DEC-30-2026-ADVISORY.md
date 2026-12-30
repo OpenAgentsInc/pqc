@@ -91,6 +91,17 @@ Because Bitcoin L1 and Nostr L1 are **`protocol-pinned-external-l1`** (individua
 
 ---
 
+## 5. What Changed in `OpenAgentsInc/pqc` (Dec 30, 2026)
+
+In response to the Dec 30 statement, we updated this repository's tooling, configs, and public hardening audit ([full report](../hardening/2026-12-30-usg-followup-advisory.md)):
+
+- **Tier 1 & Tier 2 static scanner ([`tools/repo-audit.sh`](../tools/repo-audit.sh)):** Now scans explicitly for **DSA**, **deprecated DH groups (IKE 22–24 / RFC 5114)**, and **elliptic-curve pairings (`BN254` / `BLS12-381`)**, separates sub-384-bit prime-field ECC (`P-256`, `secp256k1`, `Ed25519/X25519`) from interim `P-384` / `P-521`, and tags every CycloneDX 1.6 CBOM asset with `openagents:usgDec30Tier` and `openagents:bitcoinUtxoGuidance`.
+- **TLS fallback alignment ([`examples/hybrid-tls/nginx.conf`](../examples/hybrid-tls/nginx.conf), [`tools/tls-check.sh`](../tools/tls-check.sh)):** Places `SecP384r1MLKEM1024` and `secp384r1` ahead of classical 256-bit fallback curves while keeping `X25519MLKEM768` as the primary group.
+- **Refreshed CycloneDX 1.6 CBOMs ([`cbom-openagents.cdx.json`](../hardening/cbom-openagents.cdx.json), [`cbom-coax.cdx.json`](../hardening/cbom-coax.cdx.json)):** Zero Tier 1 exposure in `OpenAgentsInc/openagents` (`0` DSA, `0` deprecated DH, `0` pairings — production ZK is hash-only FRI-STARK); `3` standalone library/benchmark pairing files in `OpenAgentsInc/coax` verified with **0 production callers**.
+- **18 / 18 active production domains verified `PQ-OK` (`X25519MLKEM768`)** via `./tools/tls-check.sh --strict --file hardening/prod-domains.txt`, including `notify`, `relay`, `relay-coax`, `room`, and `room-staging`, alongside `1,667 / 1,667` passing NIST ACVP FIPS 202/203/204/205 vectors.
+
+---
+
 ## Primary Sources
 
 - [ODNI / ONCD / NSA / CISA / NIST — USG Follow-Up Joint Statement on Post-Quantum Cryptography (Dec 30, 2026)](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/)
