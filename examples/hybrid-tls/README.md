@@ -31,7 +31,9 @@ See [`nginx.conf`](nginx.conf). Ensure `nginx` is compiled against **OpenSSL 3.5
 
 ```nginx
 ssl_protocols TLSv1.3;
-ssl_ecdh_curve X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1;
+ssl_ecdh_curve X25519MLKEM768:SecP384r1MLKEM1024:SecP256r1MLKEM768:secp384r1:X25519:prime256v1;
 ```
+
+*(Placing `SecP384r1MLKEM1024` and `secp384r1` ahead of classical 256-bit curves aligns fallback behavior with the [Dec 30, 2026 USG/NIST interim P-384 guidance](../../101/DEC-30-2026-ADVISORY.md) while keeping `X25519MLKEM768` as the default modern PQ group.)*
 
 and test both a modern client (`tools/tls-check.sh --strict yourdomain.com`) and a classical-only client (`openssl s_client -groups X25519 ...`) to confirm clean fallback.

@@ -4,7 +4,7 @@
   "serialNumber": "urn:uuid:00000000-0000-4000-8000-000000000001",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-02T00:00:00Z",
+    "timestamp": "2026-12-30T00:00:00Z",
     "component": {
       "type": "application",
       "name": "example-service",
@@ -24,13 +24,35 @@
           "classicalSecurityLevel": 128,
           "nistQuantumSecurityLevel": 3
         }
-      }
+      },
+      "properties": [
+        { "name": "openagents:usgDec30Tier", "value": "pqc-target" },
+        { "name": "openagents:migrationPolicy", "value": "enforce-x25519mlkem768" }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-legacy-pairing",
+      "name": "BLS12-381-Pairing",
+      "description": "Example Tier 1 pairing dependency flagged for immediate mitigation under Dec 30, 2026 USG guidance.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        { "name": "openagents:usgDec30Tier", "value": "tier1-immediate-mitigation" },
+        { "name": "openagents:migrationPolicy", "value": "mitigate-immediately-replace-pairings" }
+      ]
     },
     {
       "type": "cryptographic-asset",
       "bom-ref": "crypto-jwt-signing",
       "name": "ECDSA-P256",
-      "description": "Legacy session JWT signing; scheduled for migration to ML-DSA-65 / hybrid.",
+      "description": "Sub-384-bit prime-field ECC signing; accelerated migration to ML-DSA-65 / hybrid (or interim P-384).",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -39,7 +61,11 @@
           "classicalSecurityLevel": 128,
           "nistQuantumSecurityLevel": 0
         }
-      }
+      },
+      "properties": [
+        { "name": "openagents:usgDec30Tier", "value": "tier2-accelerated-pqc" },
+        { "name": "openagents:migrationPolicy", "value": "hybrid-p256-ml-dsa-65-or-interim-p384" }
+      ]
     },
     {
       "type": "cryptographic-asset",
@@ -52,7 +78,11 @@
           "primitive": "signature",
           "nistQuantumSecurityLevel": 5
         }
-      }
+      },
+      "properties": [
+        { "name": "openagents:usgDec30Tier", "value": "pqc-target" },
+        { "name": "openagents:migrationPolicy", "value": "nist-fips-203-204-205" }
+      ]
     }
   ]
 }

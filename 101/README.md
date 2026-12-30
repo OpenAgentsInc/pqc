@@ -11,9 +11,14 @@ Most public-key cryptography deployed on the internet today — **RSA**, **Diffi
 Two forces have compressed the migration timeline:
 
 1. **Harvest Now, Decrypt Later (HNDL):** Encrypted traffic captured today can be stored and decrypted years later once an attacker can break classical key exchange. That makes **key exchange / confidentiality** urgent *before* any practical break exists.
-2. **Accelerated Timelines (EO 14412 & Dec 2, 2026 Statements):** In June 2026, U.S. Executive Order 14412 set accelerated federal PQC deadlines and pushed Cryptographic Bills of Materials (CBOMs). On December 2, 2026, ONCD, NSA, and CISA — alongside a joint statement from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle — urged organizations to accelerate migration to NIST PQC standards *"as soon as possible"* after frontier AI math discoveries impacted the security outlook for some classical cryptography currently in use.
+2. **Accelerated Timelines (EO 14412 & Dec 2 / Dec 30, 2026 USG Statements):** In June 2026, U.S. [Executive Order 14412](https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/) set accelerated federal PQC deadlines and pushed Cryptographic Bills of Materials (CBOMs). On December 2, 2026, ONCD, NSA, and CISA — alongside Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle — urged accelerated PQC migration following mathematical discoveries by U.S. frontier SI labs. On **December 30, 2026**, **ODNI, ONCD, NSA, CISA, and NIST** issued a [Follow-Up Joint Statement](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/) naming specific private-sector priorities:
+   - **Mitigate immediately (Tier 1 — "most vulnerable"):** **DSA**, **deprecated Diffie-Hellman groups** (e.g., IKE groups 22, 23, 24 / RFC 5114), and **Elliptic Curve Pairing-based cryptography** (e.g., BN254, BLS12-381).
+   - **Quickly transition to PQC (Tier 2 — "accelerated timeline"):** **Prime Field Elliptic Curves other than `P-384` or `P-521`** — explicitly citing ECDH `P-256`, ECDSA `P-256`, and `Ed25519` (and mathematically encompassing `X25519` and Bitcoin/Nostr's **`secp256k1`**).
+   - **Interim bridge:** Where PQC is not yet feasible, migrate to NIST-approved interim algorithms (`P-384` / `P-521` / CNSA 1.0) while preparing full PQC cutover. Notably, RSA was omitted from the targeted 4-item list, indicating a discrete-logarithm / ECDLP focus rather than generic factoring.
 
-**Key calibration:** Classical public-key crypto is **not** broken at scale today. Treat this as *"the old 2030–2035 migration buffer is gone; move deliberately now while you can test cleanly."*
+See **[`DEC-30-2026-ADVISORY.md`](DEC-30-2026-ADVISORY.md)** for the full cryptographic analysis, triage checklist, and **Bitcoin (`secp256k1`) / Nostr / pairing-ZK impact breakdown**.
+
+**Key calibration:** Classical public-key crypto is **not** broken publicly at scale tonight, and Tier 2 curves are explicitly distinguished from Tier 1 immediate mitigations — but the old 2030–2035 migration buffer is gone. Move immediately on Tier 1 dependencies and deliberately now on Tier 2 / HNDL surfaces while you can test cleanly.
 
 *(Note: Symmetric algorithms like **AES-256** and cryptographic hashes like **SHA-256 / SHA-3** are **not** broken by Shor's algorithm and remain strong with adequate key/output sizes.)*
 
@@ -67,10 +72,10 @@ Check [`CHEATSHEET.md`](CHEATSHEET.md) for the exact byte sizes and [`agility/en
 
 ## 5. Practical 4-Step Migration Checklist
 
-1. **Inventory & CBOM:** Scan your repos ([`../tools/repo-audit.sh`](../tools/repo-audit.sh)) and document every classical public-key usage in a CycloneDX CBOM ([`../tools/cbom-template.json`](../tools/cbom-template.json)).
-2. **Turn on Hybrid PQ TLS:** Upgrade edge proxies/CDNs/clients to negotiate `X25519MLKEM768` and verify live with [`../tools/tls-check.sh`](../tools/tls-check.sh).
+1. **Inventory & Kill Tier 1 Immediately:** Scan your repos ([`../tools/repo-audit.sh`](../tools/repo-audit.sh)) to build a CycloneDX 1.6 CBOM ([`../tools/cbom-template.json`](../tools/cbom-template.json)), and immediately eliminate or isolate any **DSA**, **deprecated DH groups (IKE 22–24)**, or **elliptic-curve pairings**.
+2. **Turn on Hybrid PQ TLS:** Upgrade edge proxies/CDNs/clients to negotiate `X25519MLKEM768` / `SecP384r1MLKEM1024` and verify live with [`../tools/tls-check.sh`](../tools/tls-check.sh).
 3. **Make Protocols Crypto-Agile:** Version every key/ciphertext/signature envelope and remove fixed-size assumptions so future algorithm rotations don't require another multi-year rewrite.
-4. **Upgrade Signatures & Root Trust:** Roll out **ML-DSA** for routine signing and **SLH-DSA** for root keys and release signing, verified against official NIST ACVP vectors ([`../vectors/`](../vectors/README.md)).
+4. **Accelerate Sub-384-Bit ECC & Upgrade Signatures / Root Trust:** Transition `P-256`, `Ed25519`, and routine signing to **ML-DSA** (using `P-384`/`P-521` only as an interim bridge where needed), deploy **SLH-DSA** for root keys and release signing, verify against official NIST ACVP vectors ([`../vectors/`](../vectors/README.md)), and enforce strict boundary hygiene on protocol-pinned `secp256k1` ecosystems ([`DEC-30-2026-ADVISORY.md`](DEC-30-2026-ADVISORY.md)).
 
 ---
 
@@ -80,4 +85,8 @@ Check [`CHEATSHEET.md`](CHEATSHEET.md) for the exact byte sizes and [`agility/en
 - [NIST FIPS 204 — ML-DSA](https://csrc.nist.gov/pubs/fips/204/final)
 - [NIST FIPS 205 — SLH-DSA](https://csrc.nist.gov/pubs/fips/205/final)
 - [NIST PQC Announcement (Aug 2024)](https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards)
-- [ONCD / NSA / CISA Joint Statement (Dec 2, 2026)](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities)
+- [ODNI / ONCD / NSA / CISA / NIST — USG Follow-Up Joint Statement on PQC (Dec 30, 2026)](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/)
+- [ONCD / NSA / CISA Joint Statement (Dec 2, 2026)](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/)
+- [NSA CSA — *Immediate Actions to Push Toward Post-Quantum* (Dec 1, 2026, PDF)](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF)
+- [Executive Order 14412 (June 2026)](https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/)
+- [NIST Cryptographic Algorithm Transitions](https://csrc.nist.gov/projects/crypto-transitions)

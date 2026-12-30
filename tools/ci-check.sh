@@ -24,11 +24,13 @@ trap 'rm -rf "$TMP"' EXIT
 
 mkdir -p "$TMP/repo/src" "$TMP/repo/apps/web/node_modules/fake-pkg" "$TMP/repo/.pnpm-store/v3/files"
 printf 'const k = "ed25519 secp256k1";\n' > "$TMP/repo/src/app.ts"
+printf 'const t1 = "ssh-dss modp2048s256 bls12-381";\n' > "$TMP/repo/src/tier1.ts"
+printf 'const interim = "secp384r1";\n' > "$TMP/repo/src/interim.ts"
 printf 'const polluted = "RSA_generate_key";\n' > "$TMP/repo/apps/web/node_modules/fake-pkg/index.js"
 printf 'const store = "RSA_generate_key prime256v1";\n' > "$TMP/repo/.pnpm-store/v3/files/doc.md"
 
-AUDIT_OUT="$("$ROOT/tools/repo-audit.sh" --cbom "$TMP/out.cdx.json" --timestamp "2026-12-03T00:00:00Z" "$TMP/repo")"
-if printf '%s\n' "$AUDIT_OUT" | grep -E "RSA .* [1-9]|ECC .* [1-9]"; then
+AUDIT_OUT="$("$ROOT/tools/repo-audit.sh" --cbom "$TMP/out.cdx.json" --timestamp "2026-12-30T00:00:00Z" "$TMP/repo")"
+if printf '%s\n' "$AUDIT_OUT" | grep -E "(RSA |P-256 ).* [1-9][0-9]*$"; then
   echo "FAIL: repo-audit.sh leaked matches from nested node_modules or .pnpm-store" >&2
   exit 1
 fi
@@ -37,15 +39,30 @@ import json, sys
 doc = json.load(open(sys.argv[1]))
 assert doc["bomFormat"] == "CycloneDX" and doc["specVersion"] == "1.6"
 by_ref = {c["bom-ref"]: c for c in doc["components"]}
-assert set(by_ref.keys()) == {"crypto-curve25519", "crypto-secp256k1"}
+expected = {
+    "crypto-dsa",
+    "crypto-dh-deprecated",
+    "crypto-ecc-pairings",
+    "crypto-secp256k1",
+    "crypto-curve25519",
+    "crypto-ecc-p384-p521",
+}
+assert set(by_ref.keys()) == expected, f"unexpected refs: {set(by_ref.keys())}"
+for ref in ("crypto-dsa", "crypto-dh-deprecated", "crypto-ecc-pairings"):
+    p = {x["name"]: x["value"] for x in by_ref[ref]["properties"]}
+    assert p["openagents:usgDec30Tier"] == "tier1-immediate-mitigation", f"bad tier for {ref}: {p}"
+p384 = {x["name"]: x["value"] for x in by_ref["crypto-ecc-p384-p521"]["properties"]}
+assert p384["openagents:usgDec30Tier"] == "interim-approved-cnsa1"
 props = {p["name"]: p["value"] for p in by_ref["crypto-secp256k1"]["properties"]}
+assert props["openagents:usgDec30Tier"] == "tier2-accelerated-pqc"
 assert props["openagents:migrationPolicy"] == "protocol-pinned-external-l1"
 assert "BIP-340" in props["openagents:externalProtocols"]
+assert "P2WPKH" in props["openagents:bitcoinUtxoGuidance"]
 assert "XChaCha20-Poly1305" in props["openagents:localCustodyProtection"]
 PY
-echo "PASS: nested node_modules/.pnpm-store excluded and CBOM valid"
+echo "PASS: nested node_modules/.pnpm-store excluded, Dec 30 USG tiers detected, and CBOM valid"
 
-echo "==> [2/4] Validating committed CycloneDX 1.6 CBOM artifacts & drift check"
+echo "==> [2/5] Validating committed CycloneDX 1.6 CBOM artifacts & drift check"
 for f in "$ROOT/hardening/cbom-openagents.cdx.json" "$ROOT/hardening/cbom-coax.cdx.json" "$ROOT/tools/cbom-template.json"; do
   python3 - "$f" <<'PY'
 import json, sys

@@ -1,9 +1,13 @@
 # OpenAgents Active Production & Public Domains (TLS 1.3 X25519MLKEM768)
-# Verified with: ./tools/tls-check.sh --strict --file hardening/prod-domains.txt
+# Verified Dec 30, 2026 with: ./tools/tls-check.sh --strict --file hardening/prod-domains.txt
 
 openagents.com:443
 www.openagents.com:443
-auth.openagents.com:443
+notify.openagents.com:443
+relay.openagents.com:443
+relay-coax.openagents.com:443
+room.openagents.com:443
+room-staging.openagents.com:443
 convex.openagents.com:443
 convex-http.openagents.com:443
 convex-staging.openagents.com:443
@@ -11,12 +15,11 @@ convex-http-staging.openagents.com:443
 docs.openagents.com:443
 voice.openagents.com:443
 blog.openagents.com:443
-coder.openagents.com:443
 staging.openagents.com:443
 testflight.openagents.com:443
 coax.dev:443
 www.coax.dev:443
 
-# Self-hosted GCP VM listeners tracked for host OpenSSL 3.5+ / Caddy >= 2.10 rollout:
-# - relay.openagents.com:443 / relay-coax.openagents.com:443 (Coax relay TLS hardened in coax/platform/tls-native.c; VM needs OpenSSL 3.5+/4.x runtime redeploy)
-# - room.openagents.com:443 / room-staging.openagents.com:443 (Caddy reverse proxy needs Go 1.24+ / Caddy >= 2.10 upgrade)
+# Retired / unattached hostnames (TCP reset on port 443 as of Dec 30, 2026; removed from active strict probe):
+# - auth.openagents.com:443 (consolidated onto openagents.com)
+# - coder.openagents.com:443 (superseded by Psionic Code / openagents.com)
